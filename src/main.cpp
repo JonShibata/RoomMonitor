@@ -270,6 +270,8 @@ void handleSave(AsyncWebServerRequest *request) {
     
     Serial.printf("Saved %d settings\n", count);
     syncConfig();
+    config.saveToJson();
+    mqttClient.publish("beep", config.settings.beepEnabled ? "on" : "off");
     request->redirect("/");
 }
 
@@ -302,6 +304,23 @@ void setup() {
     #endif
 
     if (!LittleFS.begin()) Serial.println("LittleFS Mount Failed");
+    else {
+        if (LittleFS.exists("/config.json")) {
+            Serial.println("Loading config from LittleFS...");
+            File configFile = LittleFS.open("/config.json", "r");
+            if (configFile) {
+                String json = configFile.readString();
+                if (config.loadFromJson(json)) {
+                    Serial.println("Config loaded successfully");
+                } else {
+                    Serial.println("Failed to parse config JSON");
+                }
+                configFile.close();
+            }
+        } else {
+            Serial.println("No config.json found, using defaults");
+        }
+    }
     
     Serial.println("Initializing Light Sensors...");
     

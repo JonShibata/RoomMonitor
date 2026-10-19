@@ -17,6 +17,7 @@ private:
     float temperature;
     float humidity;
     bool initialized = false;
+    bool newData = false;
     unsigned long lastUpdateMillis = 0;
     int _pin;
     uint32_t retryCount = 0;
@@ -57,19 +58,17 @@ public:
 #endif
     }
 
-    void requestReading() override {}
+    void requestReading() override {
+        newData = false;
+    }
 
     bool isReadingReady() const override {
         if (!initialized) return true;
-        return temperature != -99.0f;
+        return newData;
     }
 
     void update() override {
         if (!initialized) return;
-
-        // Only throttle if we have a valid current reading. 
-        // If we are at -99 or just had a failure, we allow retries.
-        if (temperature != -99.0f && millis() - lastUpdateMillis < 30000) return;
 
         sensors_event_t temp_event, hum_event;
 #ifdef USE_AHT_SENSOR
@@ -89,6 +88,7 @@ public:
             humidity = hum_event.relative_humidity;
             lastUpdateMillis = millis();
             retryCount = 0; // Reset retries on success
+            newData = true;
         } else {
             retryCount++;
         }

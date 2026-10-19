@@ -17,6 +17,18 @@ public:
  
     void setup(ConfigManager& configMgr) {
         client.setServer(configMgr.settings.mqtt_broker, 1883);
+        client.setCallback([this, &configMgr](char* topic, byte* payload, unsigned int length) {
+            String topicStr = String((char*)topic);
+            String message = "";
+            for (int i = 0; i < length; i++) message += (char)payload[i];
+            
+            if (topicStr == room + "/beep") {
+                bool enabled = (message == "on" || message == "1" || message == "true");
+                configMgr.settings.beepEnabled = enabled;
+                configMgr.saveToJson();
+                Serial.printf("MQTT: Beep enabled set to %s\n", enabled ? "ON" : "OFF");
+            }
+        });
     }
  
     void loop(ConfigManager& configMgr) {
@@ -32,6 +44,8 @@ public:
         Serial.print("Attempting MQTT connection...");
         if (client.connect(room.c_str(), configMgr.settings.mqtt_user.c_str(), configMgr.settings.mqtt_pass.c_str())) {
             Serial.println("connected");
+            // Resubscribe to topics after connection
+            client.subscribe((room + "/beep").c_str());
         } else {
             Serial.print("failed, rc=");
             Serial.print(client.state());

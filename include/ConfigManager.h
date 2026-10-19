@@ -92,6 +92,34 @@ public:
             settings.mqtt_pass = value;
         }
     }
+ 
+    void saveToJson() {
+        StaticJsonDocument<1024> doc;
+        doc["bBeepEnabled"] = settings.beepEnabled;
+        doc["bDoorOpenDir"] = settings.doorOpenDir;
+        doc["CntLightOnThresh"] = settings.lightOnThresh;
+        doc["CntWifiRetryAbort"] = settings.wifiRetryAbort;
+        doc["tDoorOpenAlertDelay"] = settings.doorOpenAlertDelay;
+        doc["tDoorOpenBeepDelay"] = settings.doorOpenBeepDelay;
+        doc["tLightAlertThresh"] = settings.lightAlertThresh;
+        doc["tLightRead"] = settings.lightRead;
+        doc["tMotionDelay"] = settings.motionDelay;
+        doc["tPost"] = settings.postInterval;
+        doc["latitude"] = settings.latitude;
+        doc["longitude"] = settings.longitude;
+        doc["timezone"] = settings.timezone;
+        doc["mqtt_user"] = settings.mqtt_user;
+        doc["mqtt_pass"] = settings.mqtt_pass;
+ 
+        File configFile = LittleFS.open("/config.json", "w");
+        if (!configFile) {
+            Serial.println("Failed to open config file for writing");
+            return;
+        }
+        serializeJson(doc, configFile);
+        configFile.close();
+        Serial.println("Config saved to LittleFS");
+    }
 };
 
 #endif
