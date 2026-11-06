@@ -17,9 +17,4 @@ struct PinMap {
     const int sclPin = 13;
 };
 
-class HardwareConfig {
-public:
-    static PinMap pins;
-};
-
 #endif

@@ -58,14 +58,6 @@ public:
         return WiFi.status() == WL_CONNECTED;
     }
 
-    int getFailCount() const {
-        return wifiFailCount;
-    }
-
-    void incrementFail() {
-        wifiFailCount++;
-    }
-
     bool shouldRestart() const {
         return wifiFailCount > retryLimit;
     }

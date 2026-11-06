@@ -23,7 +23,7 @@ public:
 
     void init(const int* controlPins, int analogPin, int sensorCount) {
         for (int i = 0; i < sensorCount; i++) {
-            LightSensor* s = new LightSensor(controlPins[i], analogPin, measurementDelay);
+            LightSensor* s = new LightSensor(controlPins[i], analogPin);
             s->begin();
             sensors.push_back(s);
             lastValues.push_back(0);

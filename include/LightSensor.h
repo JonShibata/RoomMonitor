@@ -12,7 +12,7 @@ private:
     bool ready;
 
 public:
-    LightSensor(int pControl, int aPin, unsigned long interval) 
+    LightSensor(int pControl, int aPin) 
         : pinControl(pControl), analogPin(aPin), currentIntensity(0), ready(false) {}
 
     void begin() {

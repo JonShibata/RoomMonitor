@@ -9,8 +9,6 @@
 #include <ESPAsyncWebServer.h>
 #include <ESPAsyncTCP.h>
 
-#include <DebugMacros.h>
-
 #include <Adafruit_Sensor.h>
 
 #include <ScriptConfig.h>
