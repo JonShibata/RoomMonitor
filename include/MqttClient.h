@@ -11,7 +11,11 @@ private:
     WiFiClient espClient;
     PubSubClient client;
     String room;
- 
+    unsigned long lastReconnectAttempt = 0;
+    // Minimum time (ms) between MQTT reconnect attempts. We never block loop()
+    // waiting for the broker; retry on a fixed interval instead.
+    static const unsigned long RECONNECT_INTERVAL_MS = 5000;
+
 public:
     MqttClient() : client(espClient), room(room_name) {}
  
@@ -37,10 +41,16 @@ public:
         }
         client.loop();
     }
- 
+
     void reconnect(ConfigManager& configMgr) {
         if (WiFi.status() != WL_CONNECTED) return;
- 
+
+        unsigned long now = millis();
+        if (now - lastReconnectAttempt < RECONNECT_INTERVAL_MS) {
+            return; // not yet time to retry; keep loop() unblocked
+        }
+        lastReconnectAttempt = now;
+
         Serial.print("Attempting MQTT connection...");
         if (client.connect(room.c_str(), configMgr.settings.mqtt_user.c_str(), configMgr.settings.mqtt_pass.c_str())) {
             Serial.println("connected");
@@ -49,8 +59,7 @@ public:
         } else {
             Serial.print("failed, rc=");
             Serial.print(client.state());
-            Serial.println(" try again in 5 seconds");
-            delay(5000);
+            Serial.println(" will retry in 5 seconds");
         }
     }
  
