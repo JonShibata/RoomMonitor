@@ -475,25 +475,17 @@ void loop() {
     // 1. Cloud Updates: Only on bPushNeeded (Alerts or 1-hour interval)
     if (bPushNeeded && connectivityManager.isConnected()) {
         bool forcePush = (millis() - roomState.lastTriggerAllMillis >= 10000);
-        if (roomState.allReady()) {
-            if (forcePush && !roomState.allReady()) {
-                Serial.println(">>> CLOUD FORCE PUSH: Timeout waiting for sensors.");
-            } else {
-                Serial.printf(">>> CLOUD PUSH: All sensors ready. T=%.1f H=%.1f Daylight=%s\n", 
-                               roomState.temperature.getValue(), 
-                               roomState.humidity.getValue(),
-                               roomState.isDaylight ? "YES" : "NO");
-            }
-            UpdateSupabase();
- 
-            float tempF = (roomState.temperature.getValue() * 9.0 / 5.0) + 32.0;
-            mqttClient.publish("temperature", String(tempF, 1).c_str());
-            pushUpdate();
-            
-            alertManager.updateSyncState();
+        bool shouldPush = false;
 
-            roomState.lastPostMillis = millis();
-            roomState.clearAllChanges();
+        if (roomState.allReady()) {
+            Serial.printf(">>> CLOUD PUSH: All sensors ready. T=%.1f H=%.1f Daylight=%s\n",
+                           roomState.temperature.getValue(),
+                           roomState.humidity.getValue(),
+                           roomState.isDaylight ? "YES" : "NO");
+            shouldPush = true;
+        } else if (forcePush) {
+            Serial.println(">>> CLOUD FORCE PUSH: Timeout waiting for sensors, pushing latest values.");
+            shouldPush = true;
         } else {
             Serial.print(">>> CLOUD PENDING: Waiting for sensors. Ready status: ");
             Serial.print(roomState.temperature.isReady() ? "T:" : "T!");
@@ -502,6 +494,19 @@ void loop() {
             Serial.print(roomState.doorOpen.isReady() ? "D:" : "D!");
             Serial.print(roomState.lightArbiter->isReadingReady() ? "L:" : "L!");
             Serial.println();
+        }
+
+        if (shouldPush) {
+            UpdateSupabase();
+
+            float tempF = (roomState.temperature.getValue() * 9.0 / 5.0) + 32.0;
+            mqttClient.publish("temperature", String(tempF, 1).c_str());
+            pushUpdate();
+
+            alertManager.updateSyncState();
+
+            roomState.lastPostMillis = millis();
+            roomState.clearAllChanges();
         }
     }
 
