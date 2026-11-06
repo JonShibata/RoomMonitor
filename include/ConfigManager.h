@@ -58,6 +58,8 @@ public:
 
 
     void updateSetting(const String& key, const String& value) {
+        int rawInt = value.toInt();
+        float rawFloat = value.toFloat();
         if (key == "bBeepEnabled") {
             settings.beepEnabled = (value == "on");
             Serial.printf("DEBUG: ConfigManager updated bBeepEnabled to %s\n", settings.beepEnabled ? "true" : "false");
@@ -65,27 +67,49 @@ public:
             settings.doorOpenDir = (value == "on");
             Serial.printf("DEBUG: ConfigManager updated bDoorOpenDir to %s\n", settings.doorOpenDir ? "true" : "false");
         } else if (key == "CntLightOnThresh") {
-            settings.lightOnThresh = value.toInt();
+            int v = constrain(rawInt, 0, 4095);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped CntLightOnThresh %d -> %d\n", rawInt, v);
+            settings.lightOnThresh = v;
         } else if (key == "CntWifiRetryAbort") {
-            settings.wifiRetryAbort = value.toInt();
+            int v = constrain(rawInt, 1, 100);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped CntWifiRetryAbort %d -> %d\n", rawInt, v);
+            settings.wifiRetryAbort = v;
         } else if (key == "tDoorOpenAlertDelay") {
-            settings.doorOpenAlertDelay = value.toInt();
+            int v = constrain(rawInt, 0, 3600);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped tDoorOpenAlertDelay %d -> %d\n", rawInt, v);
+            settings.doorOpenAlertDelay = v;
         } else if (key == "tDoorOpenBeepDelay") {
-            settings.doorOpenBeepDelay = value.toInt();
+            int v = constrain(rawInt, 0, 3600);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped tDoorOpenBeepDelay %d -> %d\n", rawInt, v);
+            settings.doorOpenBeepDelay = v;
         } else if (key == "tLightAlertThresh") {
-            settings.lightAlertThresh = value.toInt();
+            int v = constrain(rawInt, 0, 4095);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped tLightAlertThresh %d -> %d\n", rawInt, v);
+            settings.lightAlertThresh = v;
         } else if (key == "tLightRead") {
-            settings.lightRead = value.toInt();
+            int v = constrain(rawInt, 100, 10000);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped tLightRead %d -> %d\n", rawInt, v);
+            settings.lightRead = v;
         } else if (key == "tMotionDelay") {
-            settings.motionDelay = value.toInt();
+            int v = constrain(rawInt, 0, 3600);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped tMotionDelay %d -> %d\n", rawInt, v);
+            settings.motionDelay = v;
         } else if (key == "tPost") {
-            settings.postInterval = value.toInt();
+            int v = constrain(rawInt, 60, 86400);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped tPost %d -> %d\n", rawInt, v);
+            settings.postInterval = v;
         } else if (key == "latitude") {
-            settings.latitude = value.toFloat();
+            float v = constrain(rawFloat, -90.0f, 90.0f);
+            if (v != rawFloat) Serial.printf("DEBUG: Clamped latitude %.4f -> %.4f\n", rawFloat, v);
+            settings.latitude = v;
         } else if (key == "longitude") {
-            settings.longitude = value.toFloat();
+            float v = constrain(rawFloat, -180.0f, 180.0f);
+            if (v != rawFloat) Serial.printf("DEBUG: Clamped longitude %.4f -> %.4f\n", rawFloat, v);
+            settings.longitude = v;
         } else if (key == "timezone") {
-            settings.timezone = value.toInt();
+            int v = constrain(rawInt, -12, 14);
+            if (v != rawInt) Serial.printf("DEBUG: Clamped timezone %d -> %d\n", rawInt, v);
+            settings.timezone = v;
         } else if (key == "mqtt_user") {
             settings.mqtt_user = value;
         } else if (key == "mqtt_pass") {
