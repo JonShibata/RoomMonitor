@@ -3,7 +3,6 @@
  
 #include <Arduino.h>
 #include <ArduinoJson.h>
-#include "WifiConfig.h"
  
 class ConfigManager {
 public:

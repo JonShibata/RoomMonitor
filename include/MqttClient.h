@@ -4,7 +4,8 @@
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
 #include "ConfigManager.h"
-#include "ScriptConfig.h"
+
+extern const char* room_name;
  
 class MqttClient {
 private:

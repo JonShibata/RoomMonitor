@@ -38,13 +38,8 @@ public:
         }
     }
  
-    void updateHardware(int beepPin) {
-        extern ConfigManager config;
-        if (config.settings.beepEnabled) {
-            digitalWrite(beepPin, beepState);
-        } else {
-            digitalWrite(beepPin, LOW);
-        }
+    void updateHardware(int beepPin, bool beepEnabled) {
+        digitalWrite(beepPin, beepEnabled ? beepState : LOW);
     }
  
     bool isLightAlert() const { return lightAlert; }

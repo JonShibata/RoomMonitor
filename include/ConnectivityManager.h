@@ -3,7 +3,6 @@
 
 #include <Arduino.h>
 #include <ESP8266WiFi.h>
-#include "WifiConfig.h"
 
 class ConnectivityManager {
 private:
@@ -17,6 +16,9 @@ private:
 
 public:
     ConnectivityManager(int limit) : retryLimit(limit) {}
+    ConnectivityManager() : retryLimit(10) {}
+
+    void setRetryLimit(int limit) { retryLimit = limit; }
 
     void connect(const char* ssid, const char* password, const char* hostname) {
         if (WiFi.status() == WL_CONNECTED) {
